@@ -45,6 +45,12 @@ alias lg='lazygit'
 export FRAPPE_DEVCONTAINER_DIR="${DEV_DIR%/*}/.devcontainer"
 alias claude='claude --settings "$FRAPPE_DEVCONTAINER_DIR/claude-settings.json"'
 
+# A developer's own secrets for Claude Code and its MCP servers, such as a PAT,
+# as `export NAME=value` lines in the host's ~/.claude/.env, kept out of
+# settings.json. The shared ~/.claude brings the file in; the sandbox refuses
+# to read a .env. Sourced only when present: most hosts have none.
+[[ -r $HOME/.claude/.env ]] && source "$HOME/.claude/.env"
+
 # pyenv's shell integration, which frappe/bench sets up in ~/.bashrc only. The
 # shims are already on PATH; this adds `pyenv shell` and the rehash.
 command -v pyenv >/dev/null && eval "$(pyenv init - zsh)"
