@@ -177,9 +177,13 @@ services:
       - claude-plugins:/home/frappe/.claude/plugins
       - command-history:/commandhistory
       - home-cache:/home/frappe/.cache
+    # The bench's web and realtime ports, published as the same ports on the
+    # host, so every URL is the same inside and out. A host where one is
+    # already taken narrows the range in .devcontainer/.env, such as
+    # FRAPPE_WEB_PORTS=8000-8004; see "A port already in use" in README.md.
     ports:
-      - "8000-8005:8000-8005"
-      - "9000-9005:9000-9005"
+      - "${FRAPPE_WEB_PORTS:-8000-8005}:${FRAPPE_WEB_PORTS:-8000-8005}"
+      - "${FRAPPE_REALTIME_PORTS:-9000-9005}:${FRAPPE_REALTIME_PORTS:-9000-9005}"
 
   # Identity provider, for OIDC login against the `frappe` realm. `start-dev`
   # runs against the embedded database over plain HTTP: development only. The
