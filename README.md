@@ -72,6 +72,19 @@ Keep the repository inside WSL2 and **Reopen in Container** from there, which is
 
 `init-env.sh` writes the home folder bash sees into `.devcontainer/.env` as `HOST_HOME`, in the form Docker takes, `C:/Users/you` from Git Bash, and the container mounts `~/.config/gh` and `~/.claude` from there. How the editor was started does not matter. A WSL2 checkout uses the home folder of the distribution, and a Windows one `%USERPROFILE%`, so a `gh` login or a Claude Code login made in one is not seen from the other.
 
+### A port already in use
+
+The container publishes the bench's ports 8000-8005 and 9000-9005 as the same ports on the host. When a program on the host already holds one, the start fails with `bind: address already in use`. On Windows the holder can be a service behind the kernel's HTTP server, which `netstat` shows as the System process, PID 4, and only an administrator can stop.
+
+Narrow the range in `.devcontainer/.env`, which `init-env.sh` leaves alone once written, then recreate the container:
+
+```bash
+FRAPPE_WEB_PORTS=8000-8004        # default 8000-8005
+FRAPPE_REALTIME_PORTS=9000-9004   # default 9000-9005
+```
+
+A single port, `8000`, works too. The bench serves on 8000 and 9000, so keep those two in the ranges; the others are for a second bench or site served at the same time.
+
 ### Behind a proxy
 
 Export the proxy in the host shell before opening the container:
