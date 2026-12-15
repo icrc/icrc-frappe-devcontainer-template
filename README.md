@@ -133,6 +133,8 @@ When your organisation's policy requires it, Claude Code runs each Bash command 
 
 A script in `development/` is not excluded, so one that reaches the database fails when Claude runs it. For `migrate-site.sh`, which only runs `bench migrate`, Claude runs the bench command itself. Run the others yourself, with `!` in Claude Code. A session that is not started from the container's shell, such as one from an IDE extension, does not load the file.
 
+**Your own secrets**, such as the PAT an MCP server reads, go in `~/.claude/.env` on the host, as `export NAME=value` lines, with `chmod 600`, and not in the `env` of `~/.claude/settings.json`, which Claude reads like any other file. `custom.zsh` sources it when it is present, and the shared `~/.claude` brings it into every container. The sandbox refuses to read a `.env` file, so a command Claude runs cannot print it. A variable stays in the environment of every command, though, where `env` shows it. On the host, source the file from your own shell profile.
+
 
 ### Egress firewall
 
