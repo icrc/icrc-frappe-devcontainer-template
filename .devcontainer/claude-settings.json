@@ -1,5 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "additionalDirectories": [
+      "/workspace"
+    ]
+  },
   "sandbox": {
     "excludedCommands": [
       "bench",
@@ -9,12 +14,17 @@
       "git fetch *",
       "git pull *",
       "git -C * fetch *",
-      "git -C * pull *"
+      "git -C * pull *",
+      "git commit",
+      "git commit *"
     ],
     "filesystem": {
       "allowRead": [
         "~/.bench",
         "~/.local/lib"
+      ],
+      "denyWrite": [
+        "/workspace/.devcontainer/claude-bash-guard.sh"
       ]
     }
   },
