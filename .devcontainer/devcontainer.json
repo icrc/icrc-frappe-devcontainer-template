@@ -8,7 +8,7 @@
     // repository's name too, see init-env.sh.
     "name": "${localWorkspaceFolderBasename}",
     // docker-compose.local.yml is each developer's own, git-ignored, such as a
-    // host folder mounted read-only under /mnt/ro. init-env.sh creates it
+    // host folder mounted under /mnt/host. init-env.sh creates it
     // empty, because a listed file that is missing stops the start.
     "dockerComposeFile": [
         "./docker-compose.yml",

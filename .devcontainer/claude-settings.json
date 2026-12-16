@@ -3,7 +3,7 @@
   "permissions": {
     "additionalDirectories": [
       "/workspace",
-      "/mnt/ro"
+      "/mnt/host"
     ]
   },
   "sandbox": {

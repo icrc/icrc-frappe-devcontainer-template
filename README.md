@@ -102,7 +102,7 @@ With no proxy, set nothing: every value is empty and every tool connects directl
 
 ### Your own mounts
 
-`.devcontainer/docker-compose.local.yml` is yours: devcontainer.json lists it after `docker-compose.yml`, `init-env.sh` creates it empty when it is missing, and git ignores it. A host folder the container should read without a copy, such as a wiki checkout, is mounted there read-only under `/mnt/ro`, which Claude Code's sandbox can read:
+`.devcontainer/docker-compose.local.yml` is yours: devcontainer.json lists it after `docker-compose.yml`, `init-env.sh` creates it empty when it is missing, and git ignores it. A host folder the container should use without a copy, such as a wiki or another repository, is mounted there under `/mnt/host`, which Claude Code's sandbox can read and write. Add `read_only: true` to a mount the container should only read:
 
 ```yaml
 services:
@@ -110,8 +110,7 @@ services:
     volumes:
       - type: bind
         source: ${HOST_HOME}/projects/my-project.wiki
-        target: /mnt/ro/my-project.wiki
-        read_only: true
+        target: /mnt/host/my-project.wiki
 ```
 
 `HOST_HOME` is the one `init-env.sh` writes into `.env`. Recreate the container after a change.
@@ -144,7 +143,7 @@ When your organisation's policy requires it, Claude Code runs each Bash command 
 - runs `git fetch`, `git pull` and `git commit` outside the sandbox: fetch and pull reach the container's git credential helper on localhost, which the sandbox's private network cannot, and the pre-commit hooks reach GitHub, which pre-commit cannot through the sandbox's proxy. `git push` stays sandboxed. Only a bare command matches;
 - lets the sandbox read `~/.bench` and `~/.local/lib`, where bench is installed;
 - makes `/workspace`, the whole repository, a working directory. The terminal opens in `development/`, and a policy that blocks reads outside the working directories would otherwise keep Claude from `PROJECT.md`, `AGENTS.md`, `README.md` and `.devcontainer/`. A working directory is writable from the sandbox too;
-- makes `/mnt/ro` a working directory as well, where your own read-only mounts go (see "Your own mounts");
+- makes `/mnt/host` a working directory as well, where your own mounts go (see "Your own mounts");
 - denies the sandbox any write to `claude-bash-guard.sh`, so a command Claude runs cannot change the hook that checks it, as Claude Code already denies it its own settings files. A project made from the template changes the guard here, and brings it in with `template-sync.sh`;
 - declares a hook, `claude-bash-guard.sh`, which refuses a `cd` or a `bench` chained with other commands, and tells Claude how to run it instead. A `cd` on its own is let through: it is how a session started outside the bench gets into it.
 
