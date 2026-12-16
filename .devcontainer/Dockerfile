@@ -143,7 +143,7 @@ RUN printf 'path-include /usr/share/doc/fzf/*\n' > /etc/dpkg/dpkg.cfg.d/fzf \
 # container instead of landing in the host file. Appended, so anything
 # frappe/bench puts there is kept.
     && chsh -s /bin/zsh frappe \
-    && mkdir -p /workspace /mnt/host /home/frappe/.claude/plugins /home/frappe/.config/gh \
+    && mkdir -p /workspace /home/frappe/.claude/plugins /home/frappe/.config/gh \
     && install -d -m 0700 -o frappe -g frappe /home/frappe/.ssh \
     && printf '[include]\n\tpath = /home/frappe/.gitconfig-host\n' >>/home/frappe/.gitconfig \
     && chown -R frappe:frappe /workspace /home/frappe/.claude /home/frappe/.config \

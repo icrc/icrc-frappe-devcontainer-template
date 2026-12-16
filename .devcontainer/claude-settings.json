@@ -2,8 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "additionalDirectories": [
-      "/workspace",
-      "/mnt/host"
+      "/workspace"
     ]
   },
   "sandbox": {
