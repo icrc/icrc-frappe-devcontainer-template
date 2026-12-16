@@ -100,6 +100,21 @@ Pulling the base images goes through the Docker daemon, which has its own proxy 
 
 With no proxy, set nothing: every value is empty and every tool connects directly.
 
+### Your own mounts
+
+`.devcontainer/docker-compose.local.yml` is yours: devcontainer.json lists it after `docker-compose.yml`, `init-env.sh` creates it empty when it is missing, and git ignores it. A host folder the container should use without a copy, such as a wiki or another repository, is mounted there under `/workspace/development/mnt`, below the folder the terminal and Claude Code start in, which the sandbox can read and write. The engine creates the empty mount points in your checkout's `development/mnt/`, which git ignores. Add `read_only: true` to a mount the container should only read:
+
+```yaml
+services:
+  frappe:
+    volumes:
+      - type: bind
+        source: ${HOST_HOME}/projects/my-project.wiki
+        target: /workspace/development/mnt/my-project.wiki
+```
+
+`HOST_HOME` is the one `init-env.sh` writes into `.env`. Recreate the container after a change.
+
 ## Claude Code and egress control
 
 Claude Code is installed when the container is created and runs as the `frappe` user, like the bench. What it can use is what the container holds:
