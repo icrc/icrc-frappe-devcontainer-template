@@ -102,7 +102,7 @@ With no proxy, set nothing: every value is empty and every tool connects directl
 
 ### Your own mounts
 
-`.devcontainer/docker-compose.local.yml` is yours: devcontainer.json lists it after `docker-compose.yml`, `init-env.sh` creates it empty when it is missing, and git ignores it. A host folder the container should use without a copy, such as a wiki or another repository, is mounted there into `/workspace/development`, next to `frappe-bench`, where the terminal and Claude Code start and which the sandbox can read and write. The engine creates the empty mount point in your checkout's `development/`, which git ignores. Add `read_only: true` to a mount the container should only read:
+`.devcontainer/docker-compose.local.yml` is yours: devcontainer.json lists it after `docker-compose.yml`, `init-env.sh` creates it empty when it is missing, and git ignores it. A host folder the container should use without a copy, such as a wiki or another repository, is mounted there under `/workspace/development/mnt`, below the folder the terminal and Claude Code start in, which the sandbox can read and write. The engine creates the empty mount points in your checkout's `development/mnt/`, which git ignores. Add `read_only: true` to a mount the container should only read:
 
 ```yaml
 services:
@@ -110,7 +110,7 @@ services:
     volumes:
       - type: bind
         source: ${HOST_HOME}/projects/my-project.wiki
-        target: /workspace/development/my-project.wiki
+        target: /workspace/development/mnt/my-project.wiki
 ```
 
 `HOST_HOME` is the one `init-env.sh` writes into `.env`. Recreate the container after a change.
