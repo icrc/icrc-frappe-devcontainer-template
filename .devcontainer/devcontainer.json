@@ -7,7 +7,13 @@
     // template keeps this file as it is. The Compose project takes the
     // repository's name too, see init-env.sh.
     "name": "${localWorkspaceFolderBasename}",
-    "dockerComposeFile": "./docker-compose.yml",
+    // docker-compose.local.yml is each developer's own, git-ignored, such as a
+    // host folder mounted read-only under /mnt/ro. init-env.sh creates it
+    // empty, because a listed file that is missing stops the start.
+    "dockerComposeFile": [
+        "./docker-compose.yml",
+        "./docker-compose.local.yml"
+    ],
     "service": "frappe",
     "workspaceFolder": "/workspace/development",
     "remoteUser": "frappe",

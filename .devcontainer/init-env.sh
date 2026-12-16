@@ -2,7 +2,7 @@
 # =============================================================================
 # Prepare the HOST for the dev container (initializeCommand).
 #
-# Five jobs, all of which have to happen before the container is created:
+# Six jobs, all of which have to happen before the container is created:
 #
 #  1. .devcontainer/.env, with a freshly generated value for every secret, the
 #     Frappe pins, the project name, and an empty line per model-provider key
@@ -23,6 +23,8 @@
 #     aborts container creation.
 #  5. NO_PROXY_DOMAINS in .env, on every start, from the value below, which
 #     docker-compose.yml appends to NO_PROXY.
+#  6. An empty docker-compose.local.yml when there is none, the developer's
+#     own Compose file, which devcontainer.json lists and so must exist.
 #
 # A project's own values, its Frappe pins and its internal domains, are in
 # project.env next to this script, which the template does not ship, so this
@@ -459,5 +461,14 @@ fi
 # Compose refuses to start on a missing one. ~/.config/herdr is herdr's to
 # create: the empty .herdr.host stands in for it.
 mkdir -p "$HOME/.config/gh" "$HOME/.claude" "$HERE/.herdr.host"
+
+# The developer's own Compose file, which devcontainer.json lists after
+# docker-compose.yml. Created empty when missing, and never touched after.
+if [[ ! -e "$HERE/docker-compose.local.yml" ]]; then
+    printf '%s\n' \
+        "# Your own additions to docker-compose.yml, git-ignored. README.md's" \
+        "# \"Your own mounts\" has an example." \
+        "services: {}" >"$HERE/docker-compose.local.yml"
+fi
 
 exit 0
