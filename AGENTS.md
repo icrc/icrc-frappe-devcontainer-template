@@ -38,6 +38,8 @@ cd /workspace/development
 ./repo-status.sh        # the git state of every app checkout
 ./get-skills.sh         # after editing skills.json; also runs on every start
 ./update-python.sh      # after a rebuild on another FRAPPE_PYTHON
+./serve-gunicorn.sh     # gunicorn on 8001, for a load test
+./load-test.sh          # a Locust scenario from load-test/, the user runs it
 ```
 
 ## The sandbox

@@ -31,6 +31,8 @@ alias frnewapp="$DEV_DIR/new-app.sh"
 alias frstatus="$DEV_DIR/repo-status.sh"
 alias frpull="$DEV_DIR/repo-status.sh --pull"
 alias frswitch="$DEV_DIR/switch-version.sh"
+alias frserve="$DEV_DIR/serve-gunicorn.sh"
+alias frload="$DEV_DIR/load-test.sh"
 
 # Git
 alias gs='git status'

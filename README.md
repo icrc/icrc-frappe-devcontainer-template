@@ -289,6 +289,8 @@ All in `development/`, all with `--help`, all aliased in the shell.
 | `clear-cache.sh` | `frcache` | Clear the cache when the browser shows an old build |
 | `console.sh` / `db-console.sh` | `frconsole` / `frdb` | A Python console, or a database shell |
 | `switch-version.sh` | `frswitch` | Move an app, frappe included, to another tag or branch and migrate every site |
+| `serve-gunicorn.sh` | `frserve` | Serve the bench with gunicorn on port 8001, as a production image does, for a load test |
+| `load-test.sh` | `frload` | Run a Locust scenario against the bench and report each request's time and the slow queries. See [Load testing](#load-testing) |
 | `update-python.sh` | | Recreate the bench's virtualenv on `FRAPPE_PYTHON`, or another Python, with every app. Needed after a rebuild on another `FRAPPE_PYTHON` |
 | `s3-create-buckets.sh`, `s3-list-buckets.sh`, `s3-list-files.sh` | | The local object store |
 | `repo-status.sh` | `frstatus`, `git repo-status` | The git state of every app checkout, in one table. `--pull`, or `frpull`, fast-forwards this repository and every app, and says when the dev container has to be rebuilt |
@@ -300,6 +302,35 @@ All in `development/`, all with `--help`, all aliased in the shell.
 Navigation: `godev`, `gobench`, `goapps`, `gosites`. Log tail: `logs`.
 
 The two git ones are git subcommands as well, completed by `git <TAB>`, so neither has to be remembered as a file name. Under that form the help is `-h`: git answers `--help` with a man page before the script runs.
+
+## Load testing
+
+A load test here cannot tell how many users production holds: Locust, MariaDB, Redis and the bench share one machine. It does two things well. It finds the expensive requests, and it shows whether a branch is slower than the one it leaves, measured on the same data on the same machine.
+
+```bash
+./serve-gunicorn.sh                                    # in one terminal: port 8001, 2 workers of 4 threads
+./load-test.sh                                         # in another: the default scenario, one user, 2 minutes
+./load-test.sh -n develop -u 10 my_scenario            # a baseline, on develop
+./load-test.sh -n my-branch -u 10 -b develop my_scenario   # the branch, against it: exit 1 when a request is 20% slower
+./load-test.sh -u 1,5,10,20 -t 3m my_scenario          # one run per number of users: where the throughput stops rising
+```
+
+Each run prints, for each request, the count, the error rate, p50, p95 and p99 in milliseconds, the requests per second and the response size, then the run's queries over half a second, from MariaDB's slow query log. Each is kept in `development/load-test-results/`, with Locust's HTML report and the commit of every app. What to read:
+
+- **p95 per request**, rather than the average, which hides the slow tail users notice. Look first at what is slow with one user: a load only makes it worse.
+- **Errors**, including an answer a scenario rejects although it came with HTTP 200, such as a count that gave up.
+- **Throughput against users**: where requests per second stop rising, the server is saturated, and p95 climbs from there.
+- **The slow queries**, with the rows each examined: a missing index shows here before it shows anywhere else.
+
+Locust is installed on first use, into a virtualenv on the `~/.cache` volume, from `development/load-test/requirements.txt`, which pins every package with its hashes. A scenario is a locustfile in `development/load-test/` whose users derive from `FrappeUser`, in `frappe_user.py`: it logs in, keeps the CSRF token, and calls a whitelisted method with `self.call()`. `default.py` is the example, on DocTypes every site has. A project adds its own scenarios next to it.
+
+Scenarios log in as Administrator, with `ADMIN_PASSWORD`, unless `LOAD_TEST_USERS` names a file of logins, which share `LOAD_TEST_PASSWORD`. A login that fails stops the run, before the retries lock the account. For a site whose Administrator password is another one, give it without echoing it or keeping it in the history:
+
+```bash
+read -rsp 'Password: ' LOAD_TEST_PASSWORD && echo && export LOAD_TEST_PASSWORD
+```
+
+Administrator skips every permission check, and so every permission query: for a realistic load, use the users your apps are for. Keep every app on one commit during a run, and restart `serve-gunicorn.sh` after a change, since it loads the code once. Under Claude Code's sandbox, which refuses `localhost`, run `load-test.sh` yourself with `!`.
 
 ## Adding a tool
 
@@ -412,6 +443,7 @@ Kept from [frappe_docker](https://github.com/frappe/frappe_docker/tree/main/devc
 | Egress | Open, and the `frappe` user has full sudo | Default-deny firewall at every start, with or without a proxy; sudo cut down to the firewall script |
 | Windows | Nothing | `init-env.sh` runs under WSL2 or Git Bash and writes the host's home folder into `.env`, so no mount depends on the editor's environment |
 | Repository work | Nothing | `gh`, `repo-status.sh`, `pr-sync.sh` |
+| Load testing | Nothing | `serve-gunicorn.sh` and `load-test.sh`, Locust installed on first use with hashes, and MariaDB's slow query log on, into a table |
 | Claude Code | Nothing | Installed, with the host `~/.claude` shared, and behind the egress firewall. Skills pinned in `skills.json`, and an AGENTS.md written into the bench and each new app |
 
 ## Licence

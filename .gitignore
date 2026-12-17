@@ -26,6 +26,9 @@ development/*
 !development/git-*
 # The AGENTS.md written into the bench and into a new app.
 !development/templates/
+# The load-test scenarios and their lock file. Their results, in
+# development/load-test-results/, stay ignored.
+!development/load-test/
 
 # A personal app list, read by get-apps.sh alongside apps.json.
 development/apps.local.json

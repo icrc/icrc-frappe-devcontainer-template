@@ -49,6 +49,12 @@ services:
       - --server-audit-file-path=/var/lib/mysql/server_audit.log
       - --server-audit-file-rotate-size=10485760
       - --server-audit-file-rotations=5
+      # Every query over half a second goes to the mysql.slow_log table, which
+      # load-test.sh reads after a run. A table, not a file, so that it can be
+      # read from the frappe container; `TRUNCATE mysql.slow_log` empties it.
+      - --slow-query-log=ON
+      - --log-output=TABLE
+      - --long-query-time=0.5
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?run .devcontainer/init-env.sh}
       MARIADB_AUTO_UPGRADE: 1
