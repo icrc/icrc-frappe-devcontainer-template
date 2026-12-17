@@ -19,14 +19,10 @@
     "remoteUser": "frappe",
     "updateRemoteUserUID": false,
     "shutdownAction": "stopCompose",
-    // Build - proxy args come from the host shell, never hardcoded here. The
-    // image itself is built by docker-compose.yml, which passes no proxy.
-    "build": {
-        "args": {
-            "HTTP_PROXY": "${localEnv:HTTP_PROXY}",
-            "HTTPS_PROXY": "${localEnv:HTTPS_PROXY}"
-        }
-    },
+    // No "build" here: the image is built by docker-compose.yml, and a
+    // launcher builds a Compose service with the Compose file's build args
+    // alone. README.md's "Behind a proxy" gives the build its proxy in
+    // docker-compose.local.yml.
     // Runs on the HOST before the container is created: generates
     // .devcontainer/.env, renders seaweedfs-s3.json from it, copies the host's
     // ~/.gitconfig, ~/.ssh/allowed_signers and ~/.npmrc next to it, writes

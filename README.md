@@ -94,7 +94,22 @@ export HTTP_PROXY=http://proxy.example.org:8080
 export HTTPS_PROXY=http://proxy.example.org:8080
 ```
 
-Compose passes them to the `frappe` and `litellm` containers, whose `NO_PROXY` is hardcoded to its own service names, so the bench reaches MariaDB, Keycloak or LiteLLM directly. The host's `NO_PROXY` is not copied: a launcher may set it to `*` so that it goes direct itself, which would send every request in the container past the proxy. A project made from this template sets its internal domains in `NO_PROXY_DOMAINS` in `.devcontainer/project.env`, and `init-env.sh` writes them into `.env` on every start, and Compose appends them to both lists. An editor started from a desktop menu may not see the shell's variables; the same two lines, without `export`, in `.devcontainer/.env` are read as a fallback. The image build takes the proxy from the `build.args` of `devcontainer.json`, and never from Compose: rootless Podman runs the build's steps on the host's network, where a container-only address such as `host.containers.internal` has no route.
+Compose passes them to the `frappe` and `litellm` containers, whose `NO_PROXY` is hardcoded to its own service names, so the bench reaches MariaDB, Keycloak or LiteLLM directly. The host's `NO_PROXY` is not copied: a launcher may set it to `*` so that it goes direct itself, which would send every request in the container past the proxy. A project made from this template sets its internal domains in `NO_PROXY_DOMAINS` in `.devcontainer/project.env`, and `init-env.sh` writes them into `.env` on every start, and Compose appends them to both lists. An editor started from a desktop menu may not see the shell's variables; the same two lines, without `export`, in `.devcontainer/.env` are read as a fallback.
+
+The image build does not get the proxy that way. Its `RUN` steps see only the build args the Compose files pass: a launcher such as DevPod builds a Compose service from them alone, and `devcontainer.json` has no say. The proxy the containers use may not even be the right address for the build, as the end of this section says. Without a proxy, `apt-get update` only warns, so the build stops a step later on `E: Unable to locate package` and exit status 100. Give the build its proxy in your own `.devcontainer/docker-compose.local.yml`, which [Your own mounts](#your-own-mounts) describes:
+
+```yaml
+services:
+  frappe:
+    build:
+      args:
+        HTTP_PROXY: http://proxy.example.org:8080
+        HTTPS_PROXY: http://proxy.example.org:8080
+        http_proxy: http://proxy.example.org:8080
+        https_proxy: http://proxy.example.org:8080
+```
+
+apt reads only the lowercase names. Rootless Podman runs the build's steps in the host's network, not in a container's, so the address is the one that works on the host: a proxy on the host's loopback is `http://127.0.0.1:3128` there, even where the containers reach it at `host.containers.internal`, which in the build points to another address of the host. Rebuild the container after a change.
 
 Pulling the base images goes through the Docker daemon, which has its own proxy setting: Docker Desktop's *Resources, Proxies*, or the daemon's `proxies` in `/etc/docker/daemon.json`.
 
