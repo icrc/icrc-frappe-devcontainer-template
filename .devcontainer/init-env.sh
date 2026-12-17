@@ -467,7 +467,7 @@ mkdir -p "$HOME/.config/gh" "$HOME/.claude" "$HERE/.herdr.host"
 if [[ ! -e "$HERE/docker-compose.local.yml" ]]; then
     printf '%s\n' \
         "# Your own additions to docker-compose.yml, git-ignored. README.md's" \
-        "# \"Your own mounts\" has an example." \
+        "# \"Your own mounts\" has an example, and \"Behind a proxy\" the build's proxy." \
         "services: {}" >"$HERE/docker-compose.local.yml"
 fi
 

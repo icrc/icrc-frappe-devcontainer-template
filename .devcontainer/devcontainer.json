@@ -20,7 +20,9 @@
     "updateRemoteUserUID": false,
     "shutdownAction": "stopCompose",
     // Build - proxy args come from the host shell, never hardcoded here. The
-    // image itself is built by docker-compose.yml, which passes no proxy.
+    // image itself is built by docker-compose.yml, which passes no proxy, and
+    // not every launcher hands these to it: DevPod does not. README.md's
+    // "Behind a proxy" gives the build its proxy in docker-compose.local.yml.
     "build": {
         "args": {
             "HTTP_PROXY": "${localEnv:HTTP_PROXY}",

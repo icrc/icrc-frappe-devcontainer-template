@@ -109,10 +109,10 @@ services:
         # init-env.sh, the one place they are set.
         FRAPPE_PYTHON: ${FRAPPE_PYTHON:?run .devcontainer/init-env.sh}
         FRAPPE_NODE: ${FRAPPE_NODE:?run .devcontainer/init-env.sh}
-        # No proxy here: the build takes it from devcontainer.json.
-        # Rootless Podman runs the RUN steps in the host's network, where a
-        # container-only address such as host.containers.internal has no
-        # route.
+        # No proxy here: the runtime proxy's address can be wrong for the
+        # build, as rootless Podman runs the RUN steps in the host's network.
+        # A developer behind a proxy sets the build's in
+        # docker-compose.local.yml, README.md's "Behind a proxy".
     # Rootless Podman: keep the host UID so the bind-mounted workspace stays
     # writable. Harmless under Docker.
     userns_mode: keep-id
